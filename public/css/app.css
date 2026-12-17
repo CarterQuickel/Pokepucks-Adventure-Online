@@ -109,6 +109,31 @@ input:focus-visible {
   letter-spacing: 0.04em;
   text-decoration: none;
   text-transform: uppercase;
+  border: 2px solid rgb(255 255 255 / 70%);
+  padding: 5px 10px;
+  border-radius: 50px;
+  transition: all 0.2s ease;
+}
+
+.brand:hover {
+  background: rgb(255 255 255 / 15%);
+  color: var(--yellow);
+}
+
+.brand:hover::before {
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.1;
+  }
+  100% {
+    scale: 1;
+  }
 }
 
 .brand::before {
@@ -119,6 +144,7 @@ input:focus-visible {
   filter: drop-shadow(0 2px 0 rgb(91 34 39 / 30%));
   clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 69% 57%, 80% 93%, 50% 71%, 20% 93%, 31% 57%, 2% 35%, 38% 35%);
   content: '';
+  transition: all 0.2s ease;
 }
 
 .site-header nav {
@@ -261,12 +287,15 @@ body:has(.adventure-home) .page {
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
-  border-top: 2px solid #000000;
+  gap: 0.75rem;
+  padding: 0.75rem;
 }
 
 .slammer-slot {
   height: 100%;
-  min-width: 200px;
+  min-width: 150px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -281,16 +310,17 @@ body:has(.adventure-home) .page {
   overflow-wrap: normal;
   background-color: var(--red);
   color: white;
-  padding: 7px;
-  border: 3px solid white;
-  border-radius: 12px;
-  min-width: 150px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
   position: absolute;
   bottom: 0;
   z-index: 20;
@@ -317,19 +347,147 @@ body:has(.adventure-home) .page {
   display: flex;
   flex: 1 1 0;
   flex-direction: row;
+  gap: 0.75rem;
   min-height: 0;
   width: 100%;
   overflow: hidden;
 }
 
 .side-panel {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
+  position: fixed;
+  z-index: 90;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 520px);
+  max-height: 85vh;
+  transform: translate(-50%, -50%);
   overflow: auto;
-  background-color: #ffffff;
-  padding: 3px;
-  border-left: 2px solid #000000;
+  padding: 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.side-panel[hidden] {
+  display: none;
+}
+
+.town-toggle {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 2rem;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  color: #fff;
+  background: var(--red);
+  box-shadow: 0 3px 0 var(--red-dark);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 150ms ease;
+}
+
+.town-toggle:hover {
+  transform: translateY(calc(-50% - 2px));
+}
+
+/* Keep the town button above the dimmed backdrop so it stays bright and clickable. */
+body.town-open .town-toggle {
+  z-index: 91;
+}
+
+body.town-open::before {
+  position: fixed;
+  z-index: 89;
+  inset: 0;
+  background: rgb(20 21 31 / 78%);
+  content: '';
+  backdrop-filter: blur(3px);
+}
+
+/* Desktop: the town panel pops out of the home button like a speech bubble.
+   Mobile (<= 768px) keeps the centered modal above. */
+@media (min-width: 769px) {
+  body.town-open::before {
+    background: rgb(20 21 31 / 25%);
+    backdrop-filter: none;
+  }
+
+  .side-panel {
+    --tail-y: 50%;
+    top: var(--bubble-top, 50%);
+    right: var(--bubble-right, 5rem);
+    left: auto;
+    width: min(calc(100vw - 8rem), 640px);
+    max-height: none;
+    transform: none;
+    transform-origin: right var(--tail-y);
+    overflow: visible;
+    padding: 1.1rem;
+    border-radius: 28px;
+    animation: bubble-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .side-panel::after {
+    position: absolute;
+    top: var(--tail-y);
+    right: -12px;
+    width: 22px;
+    height: 22px;
+    border: solid var(--line);
+    border-width: 2px 2px 0 0;
+    background-color: var(--card);
+    content: '';
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .side-panel .side-panel-default,
+  .side-panel .poke-mart-content {
+    max-height: calc(100vh - 8rem);
+    overflow: auto;
+  }
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (min-width: 769px) and (prefers-reduced-motion: reduce) {
+  .side-panel {
+    animation: none;
+  }
+}
+
+.side-panel h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.side-panel p {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.poke-mart-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 #poke-mart {
@@ -339,22 +497,29 @@ body:has(.adventure-home) .page {
 #item-listings {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
   height: auto;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   overflow: visible;
 }
 
 .item-listing {
   position: relative;
-  flex: 0 1 150px;
+  flex: 1 1 90px;
   min-width: 0;
-  max-width: 100%;
+  max-width: 130px;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 2px solid #e9dfcf;
-  border-radius: 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.item-listing:hover {
+  border-color: var(--yellow);
+  transform: translateY(-2px);
 }
 
 .item-listing-preview {
@@ -372,9 +537,10 @@ body:has(.adventure-home) .page {
   bottom: 0;
   left: 0;
   margin: 0;
-  padding: 0.45rem 0.5rem;
-  font-size: 1rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.72rem;
   font-weight: 900;
+  background: rgb(255 254 250 / 88%);
 }
 
 .item-listing-image {
@@ -412,13 +578,15 @@ body:has(.adventure-home) .page {
 }
 
 .poke-mart-button {
-  margin: 5px;
-  min-height: 44px;
-  padding: 0.65rem 1rem;
-  border: 2px solid #000000;
-  border-radius: 8px;
+  margin: 0;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 10px;
   color: var(--ink);
   background: var(--yellow);
+  box-shadow: 0 3px 0 #e0b23c;
+  transition: transform 150ms ease, background 150ms ease;
   font: inherit;
   font-weight: 900;
   cursor: pointer;
@@ -426,53 +594,240 @@ body:has(.adventure-home) .page {
 
 .poke-mart-button:hover {
   background: #ffe58a;
+  transform: translateY(-1px);
+}
+
+.poke-mart-button--ghost {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 rgb(68 46 37 / 8%);
 }
 
 #cart-contents {
-  background-color: #fffefa;
   position: fixed;
-  padding: 0.5rem;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  border: 2px solid #e9dfcf;
-  border-radius: 8px;
-  height: 450px;
-  width: 250px;
-  justify-self: center;
-  align-items: center;
   z-index: 101;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  max-height: min(600px, 88vh);
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fffefa;
+  box-shadow: 0 18px 50px rgb(41 43 60 / 30%);
+  color: var(--ink);
+}
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 2px solid var(--line);
+  background: linear-gradient(180deg, #fff6d6, #fffefa);
+}
+
+.cart-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.cart-count {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.cart-close,
+.cart-remove {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cart-close:hover,
+.cart-remove:hover {
+  background: rgb(229 80 79 / 12%);
+  color: var(--red);
+}
+
+.cart-items {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.cart-item:last-child {
+  border-bottom: 0;
+}
+
+.cart-item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cart-item-name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-item-unit {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.cart-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.cart-qty-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cart-qty-btn:hover {
+  background: var(--yellow);
+}
+
+.cart-qty-num {
+  min-width: 1.6rem;
+  text-align: center;
+  font-weight: 800;
+}
+
+.cart-item-line {
+  min-width: 3rem;
+  text-align: right;
+  font-weight: 900;
+}
+
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 2rem 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.cart-empty p {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.cart-empty-icon {
+  font-size: 2.2rem;
+}
+
+.cart-footer {
+  padding: 0.85rem 1rem 1rem;
+  border-top: 2px solid var(--line);
+  background: #fbf6ea;
+}
+
+.cart-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 0.75rem;
+  font-weight: 800;
+}
+
+.cart-total strong {
+  font-size: 1.4rem;
+}
+
+.cart-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.cart-actions .poke-mart-button {
+  flex: 1;
+}
+
+.cart-actions .poke-mart-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .poke-mart-quantity {
   width: 60px;
   margin: 5px;
-  padding: 0.5rem;
-  border: 2px solid #000000;
+  padding: 0.4rem;
+  border: 2px solid var(--line);
   border-radius: 8px;
   font-size: 1rem;
 }
 
 .poke-mart-content {
-  padding: 0.5rem;
+  padding: 0;
 }
 
 .map-column {
   position: relative;
   display: flex;
-  flex: 0 0 1100px;
+  flex: 1 1 0;
   flex-direction: column;
-  width: 1100px;
   min-width: 0;
   min-height: 0;
-  background: #fff;
+  overflow: hidden;
+  margin: 0 -0.75rem;
+  border: solid var(--line);
+  border-width: 2px 0;
+  background: var(--card);
 }
 
 .map-toolbar {
   position: absolute;
   z-index: 3;
-  top: 0.7rem;
-  right: 0.7rem;
+  top: 0.5rem;
+  right: 0.5rem;
 }
 
 .map-zoom {
@@ -524,7 +879,16 @@ body:has(.adventure-home) .page {
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: #000;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.map-stage {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 1448 / 1086));
+  aspect-ratio: 1448 / 1086;
 }
 
 .map-column.map-zoomed {
@@ -619,14 +983,13 @@ body.map-lightbox-open::before,
 }
 
 .bottom-panel {
-  min-height: 25%;
+  flex: 0 0 22%;
+  min-height: 140px;
   display: flex;
   flex-direction: row;
   overflow-x: auto;
-  background-color: #ffffff;
-  padding: 10px;
-  gap: 40px;
-  border-top: 2px solid #000000;
+  padding: 0 0 0.25rem;
+  gap: 0.75rem;
 }
 
 #teacher-panel-header,
@@ -1295,4 +1658,164 @@ body.map-lightbox-open::before,
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* Header refresh */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-pill {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--yellow);
+  box-shadow: 0 3px 0 #d9a92f;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+
+.header-pill:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.header-gear {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  color: #fff;
+  transition: transform 300ms ease, background 150ms ease;
+}
+
+.header-gear:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 15%);
+  transform: rotate(60deg);
+}
+
+/* Settings page */
+.settings-page {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.settings-card {
+  width: min(640px, 100%);
+  padding: 2rem;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.settings-kicker {
+  margin: 0;
+  color: var(--red-dark);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings-card h1 {
+  margin: 0.25rem 0;
+}
+
+.settings-lede {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.settings-form fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 1rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.settings-form legend {
+  padding: 0 0.5rem;
+  font-weight: 900;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.setting-row:last-child {
+  border-bottom: 0;
+}
+
+.setting-row small {
+  display: block;
+  color: var(--muted);
+}
+
+.setting-row input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--red);
+}
+
+.setting-row select {
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.button-secondary {
+  color: var(--ink);
+  background: var(--paper-deep);
+  box-shadow: 0 4px 0 var(--line);
+}
+
+.button-secondary:hover {
+  color: var(--ink);
+}
+
+.settings-status {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* User preferences */
+html[data-text-size='small'] { font-size: 14px; }
+html[data-text-size='large'] { font-size: 18px; }
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.high-contrast {
+  --ink: #000;
+  --muted: #333;
+  --line: #666;
 }
