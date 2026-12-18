@@ -1,0 +1,18 @@
+<header class="site-header">
+  <a class="brand" href="/">2304</a>
+  <nav>
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <a href="/">Map</a>
+      <a href="/account">Profile</a>
+      <% if (projectManager) { %>
+        <a href="/teacher">Teacher Panel</a>
+        <% } %>
+          <form class="inline" method="post" action="/auth/logout">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+            <button type="submit">Sign out</button>
+          </form>
+          <% } else { %>
+            <a href="/auth/login">Sign in</a>
+            <% } %>
+  </nav>
+</header>
