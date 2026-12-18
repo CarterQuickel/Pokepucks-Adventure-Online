@@ -22,13 +22,6 @@
             "description": "A small, round fruit that can be used to heal Pokémon."
         },
         { 
-            "name": "Energy",
-            "unlockable": true,
-            "price": 100,
-            "source": "",
-            "description": ""
-        },
-        { 
             "name": "Full Heal",
             "unlockable": true,
             "price": 100,
@@ -48,20 +41,6 @@
             "price": 250,
             "source": "/img/item_PokeFlute.png",
             "description": "A flute that can wake up sleeping Pokémon."
-        },
-        { 
-            "name": "Sandbag",
-            "unlockable": true,
-            "price": 100,
-            "source": "",
-            "description": ""
-        },
-        { 
-            "name": "Power Stone",
-            "unlockable": true,
-            "price": 100,
-            "source": "",
-            "description": ""
         },
         {
             "name": "Silph Scope",
