@@ -1,0 +1,51 @@
+<section class="pokedex-page slammers" data-sprite-api="<%= features.api ? 'true' : 'false' %>" aria-labelledby="pokedex-title">
+	<header class="pokedex-heading">
+		<div>
+			<h1 id="pokedex-title">Pokédex</h1>
+			<p class="pokedex-description">Select a sprite to open its database record.</p>
+		</div>
+	</header>
+
+	<div class="pokedex-records" aria-label="Pokédex records">
+		<% slammers.forEach((slammer) => { %>
+			<article class="pokedex-record">
+				<div class="pokedex-record-labels">
+					<span class="pokedex-number">No. <%= String(slammer.id).padStart(3, '0') %></span>
+					<span class="pokedex-record-name"><%= slammer.name %></span>
+				</div>
+				<button class="pokedex-sprite-button" type="button" aria-label="Open <%= slammer.name %>, Pokédex number <%= slammer.id %>"
+					data-name="<%= slammer.name %>" data-number="<%= slammer.id %>" data-type="<%= slammer.type %>"
+					data-weakness="<%= slammer.weakness %>" data-resistance="<%= slammer.resistance %>"
+					data-weight="<%= slammer.weight %>" data-strength="<%= slammer.strength %>"
+					data-unlocked="<%= slammer.unlocked ? 'Yes' : 'No' %>">
+					<img class="pokedex-sprite pokemon-thumbnail" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<%= slammer.id %>.png"
+						data-pokemon-name="<%= slammer.name.toLowerCase() %>" alt="" loading="lazy" decoding="async">
+				</button>
+			</article>
+		<% }) %>
+	</div>
+</section>
+<dialog class="pokedex-dialog" id="pokedex-dialog" aria-labelledby="pokedex-dialog-name">
+	<div class="pokedex-dialog-header">
+		<div>
+			<p class="pokedex-dialog-number" id="pokedex-dialog-number"></p>
+			<h2 id="pokedex-dialog-name"></h2>
+		</div>
+		<button class="pokedex-dialog-close" type="button" aria-label="Close Pokémon details">×</button>
+	</div>
+	<div class="pokedex-dialog-content">
+		<div class="pokedex-dialog-art">
+			<img id="pokedex-dialog-sprite" alt="" decoding="async">
+		</div>
+		<dl class="pokedex-fields">
+			<div class="pokedex-field"><dt>Type</dt><dd id="pokedex-dialog-type"></dd></div>
+			<div class="pokedex-field"><dt>Weakness</dt><dd id="pokedex-dialog-weakness"></dd></div>
+			<div class="pokedex-field"><dt>Resistance</dt><dd id="pokedex-dialog-resistance"></dd></div>
+			<div class="pokedex-field"><dt>Weight</dt><dd id="pokedex-dialog-weight"></dd></div>
+			<div class="pokedex-field"><dt>Strength</dt><dd id="pokedex-dialog-strength"></dd></div>
+			<div class="pokedex-field"><dt>Unlocked</dt><dd class="pokedex-status" id="pokedex-dialog-unlocked"></dd></div>
+		</dl>
+	</div>
+</dialog>
+<script src="/js/profile.js" defer></script>
+<script src="/js/pokedex.js" defer></script>

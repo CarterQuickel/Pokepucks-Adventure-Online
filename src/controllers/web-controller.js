@@ -27,6 +27,14 @@ export function createWebController(container) {
         features: container.config.features,
       });
     },
+    pokedex(req, res) {
+      res.render('pages/pokedex', {
+        title: 'Pokédex',
+        pageStylesheet: '/css/pokedex.css',
+        slammers: [...slammerData.slammers].sort((a, b) => a.id - b.id),
+        features: container.config.features,
+      });
+    },
     settings(req, res) {
       res.render('pages/settings', { title: 'Settings' });
     },
