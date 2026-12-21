@@ -13,14 +13,25 @@ export function createAccountController(container) {
     async show(req, res, next) {
       try {
         const identities = await userService.listIdentities(req.session.userId);
+        const unlockedBadges = await container.playerData.listBadges(req.session.userId);
+        const ownedSlammers = await container.playerData.listSlammers(req.session.userId);
+        const playerSlammers = slammerData.slammers
+          .map((slammer) => ({
+            ...slammer,
+            unlocked: ownedSlammers.includes(slammer.name),
+          }))
+          .sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
         res.render('auth/link', {
           title: 'Account',
           pageStylesheet: '/css/profile.css',
           titles,
           banners,
           items: itemData.items,
-          slammers: [...slammerData.slammers].sort((a, b) => Number(b.unlocked) - Number(a.unlocked)),
-          badges: badgeData,
+          slammers: playerSlammers,
+          badges: badgeData.map((badge) => ({
+            ...badge,
+            unlocked: unlockedBadges.includes(badge.name),
+          })),
           identities,
           features: config.features,
           error: req.query.error || null,

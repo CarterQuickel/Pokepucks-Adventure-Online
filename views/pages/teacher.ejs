@@ -15,22 +15,50 @@
                 <%= player.display_name %>
               </h2>
               <div class="player-controls">
-                <button type="button" aria-expanded="false" aria-controls="slammer-menu-<%= player.id %>" class="add-slammer-toggle btn">Add Slammer</button>
-                <div id="slammer-menu-<%= player.id %>" class="slammer-menu slammers" data-sprite-api="<%= features.api ? 'true' : 'false' %>" hidden>
+                <button type="button" class="add-slammer-toggle btn" aria-expanded="false"
+                  aria-controls="slammer-menu-<%= player.id %>">
+                  Add Slammer
+                </button>
+
+                <div id="slammer-menu-<%= player.id %>" class="slammer-menu slammers"
+                  data-sprite-api="<%= features.api ? 'true' : 'false' %>" hidden>
                   <% slammers.forEach((slammer)=> { %>
                     <form method="post" action="/teacher/<%= player.id %>/slammers">
                       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button type="submit" name="slammerName" value="<%= slammer.name %>" class="slammer-slot teacher-slammer-slot">
-                        <span class="slammer-name"><%= slammer.name.toUpperCase() %></span>
+                      <button type="submit" name="slammerName" value="<%= slammer.name %>"
+                        class="slammer-slot teacher-slammer-slot">
+                        <span class="slammer-name">
+                          <%= slammer.name.toUpperCase() %>
+                        </span>
                         <span class="image-cont">
                           <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" class="pokemon-thumbnail"
-                            alt="<%= slammer.name %>" loading="lazy" decoding="async">
+                            alt="<%= slammer.name %>">
                         </span>
-                        <span class="weight"><%= slammer.weight === 'heavy' ? '•••' : slammer.weight === 'light' ? '•' : '••' %></span>
+                        <span class="weight">
+                          <%= slammer.weight==='heavy' ? '•••' : slammer.weight==='light' ? '•' : '••' %>
+                        </span>
                       </button>
                     </form>
                     <% }); %>
                 </div>
+
+                <button type="button" class="add-badge-toggle btn" aria-expanded="false"
+                  aria-controls="badge-menu-<%= player.id %>">
+                  Add Badge
+                </button>
+
+                <div id="badge-menu-<%= player.id %>" class="badge-menu" hidden>
+                  <% badges.forEach((badge)=> { %>
+                    <form method="post" action="/teacher/<%= player.id %>/badges">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn" name="badgeName" value="<%= badge.name %>">
+                        <img src="<%= badge.image %>" alt="">
+                        <%= badge.name %>
+                      </button>
+                    </form>
+                    <% }); %>
+                </div>
+
                 <button type="button" class="btn">Add Win</button>
                 <button type="button" class="btn">Add Loss</button>
                 <button type="button" class="btn">Add Credits</button>
@@ -38,7 +66,7 @@
             </div>
           </div>
           <% }); %>
-        </div>
+      </div>
       <% } %>
 </div>
 <script src="/js/teacher.js" defer></script>

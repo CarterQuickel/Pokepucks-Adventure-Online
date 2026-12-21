@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { ValidationError } from '#errors';
 
 const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
+const badgeData = JSON.parse(readFileSync(new URL('../badges.json', import.meta.url), 'utf8'));
 const itemData = JSON.parse(readFileSync(new URL('../items.json', import.meta.url), 'utf8'));
 
 export function createWebController(container) {
@@ -44,6 +45,7 @@ export function createWebController(container) {
         features: container.config.features,
         players,
         slammers: slammerData.slammers,
+        badges: badgeData,
       });
     },
     async addSlammer(req, res) {
@@ -54,8 +56,19 @@ export function createWebController(container) {
       if (!isKnownSlammer) {
         throw new ValidationError(`Unknown slammer`);
       }
-      
+
       await container.slammers.insertSlammer(userId, slammerName);
+      res.redirect('/teacher');
+    },
+    async addBadge(req, res) {
+      const { badgeName } = req.body;
+      const { userId } = req.params;
+
+      if (!badgeData.some((badge) => badge.name === badgeName)) {
+        throw new ValidationError('Unknown badge');
+      }
+
+      await container.playerData.addBadge(userId, badgeName);
       res.redirect('/teacher');
     },
   };

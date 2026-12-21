@@ -15,6 +15,7 @@ import {
   createRbacRepository,
   createAuditRepository,
   createSlammerRepository,
+  createPlayerDataRepository,
 } from '#repositories/index.js';
 import { createRbac } from '#authorization/rbac.js';
 import { createTokenService } from '#auth/tokens.js';
@@ -37,6 +38,7 @@ export async function createContainer({ config, logger }) {
   }
 
   const users = createUserRepository(db);
+  const playerData = createPlayerDataRepository(db);
   const slammers = createSlammerRepository(db);
   const identities = createIdentityRepository(db);
   const credentials = createLocalCredentialRepository(db);
@@ -111,6 +113,7 @@ export async function createContainer({ config, logger }) {
     rbac,
     tokens,
     userService,
+    playerData,
     localAuth,
     formbarOAuth,
     formbarHttp,

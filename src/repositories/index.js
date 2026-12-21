@@ -7,6 +7,7 @@ export function createUserRepository(db) {
   return {
     async create(user, trx = knex) {
       await trx('users').insert(user);
+      await trx('player_data').insert({ user_id: user.id });
       return user;
     },
     async findById(id, trx = knex) {
@@ -143,9 +144,103 @@ export function createAuditRepository(db) {
 
 export function createSlammerRepository(db) {
   const knex = db.knex;
-  return {
-    async insertSlammer(userId, slammerName, trx = knex) {
-      await trx('slammers').insert({ user_id: userId, slammer_name: slammerName }).onConflict(['user_id', 'slammer_name']).ignore();
+
+  async function addSlammer(trx, userId, slammerName) {
+    const player = await trx('player_data')
+      .where({ user_id: userId })
+      .forUpdate()
+      .first();
+
+    if (!player) {
+      throw new Error(`Missing player_data row for user ${userId}`);
     }
+
+    let slammers;
+    try {
+      slammers = JSON.parse(player.slammers);
+    } catch (error) {
+      throw new Error(`Invalid slammers JSON for user ${userId}`, { cause: error });
+    }
+
+    if (!Array.isArray(slammers) || !slammers.every((name) => typeof name === 'string')) {
+      throw new Error(`Expected slammers to be an array of strings for user ${userId}`);
+    }
+
+    if (!slammers.includes(slammerName)) {
+      slammers.push(slammerName);
+      await trx('player_data')
+        .where({ user_id: userId })
+        .update({ slammers: JSON.stringify(slammers) });
+    }
+  }
+
+  return {
+    async insertSlammer(userId, slammerName, trx) {
+      if (trx) return addSlammer(trx, userId, slammerName);
+      return knex.transaction((transaction) => addSlammer(transaction, userId, slammerName));
+    },
+  };
+}
+
+function parsePlayerNames(value, column, userId) {
+  let names;
+  try {
+    names = JSON.parse(value);
+  } catch (error) {
+    throw new Error(`Invalid ${column} JSON for user ${userId}`, { cause: error });
+  }
+
+  if (!Array.isArray(names) || !names.every((name) => typeof name === 'string')) {
+    throw new Error(`Expected ${column} to be an array of strings for user ${userId}`);
+  }
+
+  return [...new Set(names)];
+}
+
+export function createPlayerDataRepository(db) {
+  const knex = db.knex;
+
+  async function addBadge(trx, userId, badgeName) {
+    const player = await trx('player_data')
+      .where({ user_id: userId })
+      .forUpdate()
+      .first();
+
+    if (!player) throw new Error(`Missing player_data row for user ${userId}`);
+
+    const badges = parsePlayerNames(player.badges, 'badges', userId);
+    if (!badges.includes(badgeName)) {
+      badges.push(badgeName);
+      await trx('player_data')
+        .where({ user_id: userId })
+        .update({ badges: JSON.stringify(badges) });
+    }
+  }
+
+  return {
+    async listBadges(userId, trx = knex) {
+      const player = await trx('player_data')
+        .select('badges')
+        .where({ user_id: userId })
+        .first();
+
+      if (!player) throw new Error(`Missing player_data row for user ${userId}`);
+      return parsePlayerNames(player.badges, 'badges', userId);
+    },
+
+    async addBadge(userId, badgeName, trx) {
+      if (trx) return addBadge(trx, userId, badgeName);
+      return knex.transaction((transaction) => addBadge(transaction, userId, badgeName));
+    },
+
+    async listSlammers(userId, trx = knex) {
+      const player = await trx('player_data')
+        .select('slammers')
+        .where({ user_id: userId })
+        .first();
+
+      if (!player) throw new Error(`Missing player_data row for user ${userId}`);
+      return parsePlayerNames(player.slammers, 'slammers', userId);
+    },
   };
 }
