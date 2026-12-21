@@ -257,11 +257,13 @@ class MarketListing {
         nameElement.textContent = this.name;
         itemElement.appendChild(nameElement);
 
-        const spriteElement = document.createElement('img');
-        spriteElement.classList.add('item-listing-preview');
-        spriteElement.src = this.sprite;
-        spriteElement.alt = this.name;
-        itemElement.appendChild(spriteElement);
+        if (this.sprite) {
+            const spriteElement = document.createElement('img');
+            spriteElement.classList.add('item-listing-preview');
+            spriteElement.src = this.sprite;
+            spriteElement.alt = this.name;
+            itemElement.appendChild(spriteElement);
+        }
 
         itemElement.addEventListener('click', () => {
             this.expand(this.expanded);
@@ -348,26 +350,10 @@ class MarketListing {
     }
 }
 
-let marketListings = [
-    new MarketListing('Berry', '/img/item_Berry.png', 'A small, round fruit that can be used to heal Pokémon.', 50, false),
-    new MarketListing('Potion', '/img/item_Potion.png', 'A medicine that restores a Pokémon\'s HP.', 100, false),
-    new MarketListing('Moon Stone', '/img/item_MoonStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Fire Stone', '/img/item_FireStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Water Stone', '/img/item_WaterStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Thunder Stone', '/img/item_ThunderStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Old Amber', '/img/item_OldAmber.png', 'A rare fossil that can be revived into a Pokémon.', 500, false),
-    new MarketListing('Fishing Rod', '/img/item_FishingRod.png', 'A rod used to catch water-type Pokémon.', 150, false),
-    new MarketListing('Focus Sash', '/img/item_FocusSash.png', 'A sash that allows a Pokémon to survive a hit that would otherwise knock it out.', 300, false),
-    new MarketListing('Poké Flute', '/img/item_PokeFlute.png', 'A flute that can wake up sleeping Pokémon.', 250, false),
-    new MarketListing('Full Heal', '/img/item_FullHeal.png', 'A medicine that cures a Pokémon of all status conditions.', 100, false),
-    new MarketListing('Silph Scope', '/img/item_SilphScope.png', 'A device that allows the player to see and identify ghost-type Pokémon.', 400, false),
-    new MarketListing('Switch', '/img/item_Switch.png', 'A device that allows the player to switch between different Pokémon in their party.', 200, false),
-    new MarketListing('HM01 Cut', '/img/item_HM01Cut.png', 'A HM that allows Pokémon to cut down small trees.', 250, false),
-    new MarketListing('HM02 Fly', '/img/item_HM02Fly.png', 'A HM that allows Pokémon to fly to previously visited locations.', 300, false),
-    new MarketListing('HM03 Surf', '/img/item_HM03Surf.png', 'A HM that allows Pokémon to surf across bodies of water.', 350, false),
-    new MarketListing('HM04 Dig', '/img/item_HM04Dig.png', 'A HM that allows Pokémon to dig through the ground.', 400, false),
-];
-
+const marketItems = JSON.parse(itemListings.dataset.items);
+const marketListings = marketItems.map(item =>
+    new MarketListing(item.name, item.source, item.description, item.price, false)
+);
 
 marketListings.forEach(listing => {
     itemListings.appendChild(listing.render());
