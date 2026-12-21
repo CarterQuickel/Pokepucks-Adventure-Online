@@ -4,6 +4,7 @@ import { banners } from '../banners.js';
 
 const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
 const badgeData = JSON.parse(readFileSync(new URL('../badges.json', import.meta.url), 'utf8'));
+const itemData = JSON.parse(readFileSync(new URL('../items.json', import.meta.url), 'utf8'));
 
 export function createAccountController(container) {
   const { userService, localAuth, config } = container;
@@ -17,6 +18,7 @@ export function createAccountController(container) {
           pageStylesheet: '/css/profile.css',
           titles,
           banners,
+          items: itemData.items,
           slammers: [...slammerData.slammers].sort((a, b) => Number(b.unlocked) - Number(a.unlocked)),
           badges: badgeData,
           identities,

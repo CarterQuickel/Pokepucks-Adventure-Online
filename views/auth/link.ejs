@@ -57,7 +57,16 @@
       Items
     </div>
     <div class="right-cont">
-      <div class="item-grid"></div>
+      <div class="item-grid">
+        <% items.forEach((item) => { %>
+          <div class="item-listing">
+            <% if (item.source) { %>
+              <img class="item-listing-preview" src="<%= item.source %>" alt="<%= item.name %>" loading="lazy" decoding="async">
+            <% } %>
+            <p class="item-listing-name"><%= item.name %></p>
+          </div>
+        <% }) %>
+      </div>
       <div class="badge-grid">
         <% badges.forEach((badge) => { %>
           <div class="badge-card">
