@@ -247,7 +247,18 @@
     gap: 12px;
 }
 .item-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     flex: 1;
+}
+.item-grid .item-listing {
+    flex: 0 0 64px;
+    max-width: 64px;
+}
+.item-grid .item-listing-name {
+    padding: 0.25rem;
+    font-size: 0.7rem;
 }
 .badge-grid {
     display: flex;

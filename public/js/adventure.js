@@ -66,87 +66,136 @@ let shoppingCart = {};
     const closeButton = martContent.querySelector('#close-poke-mart');
     const viewCartButton = martContent.querySelector('#view-cart-button');
 
-    viewCartButton.addEventListener('click', function () {
-        // <div id="cart-contents" class="cart-contents" hidden>
-        //   <h3>Shopping Cart</h3>
-        //   <ul id="cart-items"></ul>
-        //   <p id="cart-total">Total: $0</p>
-        //   <button id="checkout-button" class="poke-mart-button" type="button">Checkout</button>
-        // </div>
+    function closeCart() {
+        const cart = document.getElementById('cart-contents');
+        const mask = document.getElementById('item-listing-window-mask');
+        if (cart) cart.remove();
+        if (mask) mask.remove();
+    }
 
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function cartTotalCost() {
+        return Object.keys(shoppingCart).reduce((sum, item) => {
+            const listing = marketListings.find(l => l.name === item);
+            return sum + (listing ? shoppingCart[item] * listing.cost : 0);
+        }, 0);
+    }
+
+    function renderCart() {
+        let cart = document.getElementById('cart-contents');
+        if (!cart) {
+            cart = el('div', 'cart-contents');
+            cart.id = 'cart-contents';
+            cart.setAttribute('role', 'dialog');
+            cart.setAttribute('aria-modal', 'true');
+            cart.setAttribute('aria-label', 'Shopping cart');
+            document.body.appendChild(cart);
+        }
+        cart.replaceChildren();
+
+        const names = Object.keys(shoppingCart);
+        const count = names.reduce((n, item) => n + shoppingCart[item], 0);
+
+        const header = el('div', 'cart-header');
+        const title = el('h3', 'cart-title', 'Shopping Cart');
+        title.appendChild(el('span', 'cart-count', String(count)));
+        const x = el('button', 'cart-close', '×');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close cart');
+        x.addEventListener('click', closeCart);
+        header.append(title, x);
+        cart.appendChild(header);
+
+        const list = el('ul', 'cart-items');
+        list.id = 'cart-items';
+        if (names.length === 0) {
+            const empty = el('li', 'cart-empty');
+            empty.append(el('span', 'cart-empty-icon', '🛒'), el('p', '', 'Your cart is empty'),
+                el('small', '', 'Add some items from the Poke Mart.'));
+            list.appendChild(empty);
+        }
+        names.forEach(item => {
+            const listing = marketListings.find(l => l.name === item);
+            const cost = listing ? listing.cost : 0;
+            const row = el('li', 'cart-item');
+
+            const info = el('div', 'cart-item-info');
+            info.append(el('span', 'cart-item-name', item), el('span', 'cart-item-unit', `${cost} coins each`));
+
+            const qty = el('div', 'cart-qty');
+            const minus = el('button', 'cart-qty-btn', '−');
+            const num = el('span', 'cart-qty-num', String(shoppingCart[item]));
+            const plus = el('button', 'cart-qty-btn', '+');
+            minus.type = plus.type = 'button';
+            minus.setAttribute('aria-label', `Decrease ${item}`);
+            plus.setAttribute('aria-label', `Increase ${item}`);
+            minus.addEventListener('click', () => {
+                shoppingCart[item] -= 1;
+                if (shoppingCart[item] <= 0) delete shoppingCart[item];
+                renderCart();
+            });
+            plus.addEventListener('click', () => { shoppingCart[item] += 1; renderCart(); });
+            qty.append(minus, num, plus);
+
+            const line = el('span', 'cart-item-line', `${shoppingCart[item] * cost}`);
+            const remove = el('button', 'cart-remove', '×');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', `Remove ${item}`);
+            remove.addEventListener('click', () => { delete shoppingCart[item]; renderCart(); });
+
+            row.append(info, qty, line, remove);
+            list.appendChild(row);
+        });
+        cart.appendChild(list);
+
+        const footer = el('div', 'cart-footer');
+        const total = el('p', 'cart-total');
+        total.id = 'cart-total';
+        total.append(el('span', '', 'Total'), el('strong', '', `${cartTotalCost()} coins`));
+        footer.appendChild(total);
+
+        const actions = el('div', 'cart-actions');
+        const keep = el('button', 'poke-mart-button poke-mart-button--ghost', 'Keep Shopping');
+        keep.type = 'button';
+        keep.addEventListener('click', closeCart);
+        const checkout = el('button', 'poke-mart-button', 'Checkout');
+        checkout.id = 'checkout-button';
+        checkout.type = 'button';
+        checkout.disabled = names.length === 0;
+        checkout.addEventListener('click', function () {
+            if (names.length === 0) return;
+            const summary = names.map(item => `${shoppingCart[item]} ${item}`).join(', ');
+            alert(`You have purchased ${summary} for a total of ${cartTotalCost()} coins.`);
+            shoppingCart = {};
+            closeCart();
+        });
+        actions.append(keep, checkout);
+        footer.appendChild(actions);
+        cart.appendChild(footer);
+    }
+
+    viewCartButton.addEventListener('click', function () {
+        closeCart();
         const mask = document.createElement('div');
         mask.id = 'item-listing-window-mask';
-        mask.addEventListener('click', () => {
-            document.getElementById('cart-contents').remove();
-            mask.remove();
-        });
+        mask.addEventListener('click', closeCart);
         document.body.appendChild(mask);
-
-        let cartContents = document.createElement('div');
-        cartContents.id = 'cart-contents';
-        cartContents.classList.add('cart-contents');
-
-        let cartTitle = document.createElement('h3');
-        cartTitle.textContent = 'Shopping Cart';
-        cartContents.appendChild(cartTitle);
-
-        let cartItemsList = document.createElement('ul');
-        cartItemsList.id = 'cart-items';
-        Object.keys(shoppingCart).forEach(item => {
-            let listItem = document.createElement('li');
-            listItem.textContent = `${item}: ${shoppingCart[item]}`;
-            cartItemsList.appendChild(listItem);
-        });
-        cartContents.appendChild(cartItemsList);
-
-        let cartTotal = document.createElement('p');
-        let totalCost = 0;
-        Object.keys(shoppingCart).forEach(item => {
-            const listing = marketListings.find(listing => listing.name === item);
-            if (listing) {
-                totalCost += shoppingCart[item] * listing.cost;
-            }
-        });
-        cartTotal.id = 'cart-total';
-        cartTotal.textContent = `Total Cost: ${totalCost} coins`;
-        cartContents.appendChild(cartTotal);
-
-        let checkoutButton = document.createElement('button');
-        checkoutButton.id = 'checkout-button';
-        checkoutButton.classList.add('poke-mart-button');
-        checkoutButton.type = 'button';
-        checkoutButton.textContent = 'Checkout';
-
-        checkoutButton.addEventListener('click', function () {
-            if (Object.keys(shoppingCart).length === 0) {
-                alert('Your cart is empty. Please add items to your cart before checking out.');
-                return;
-            }
-
-            Object.keys(shoppingCart).forEach(item => {
-                // Process each item in the shopping cart
-                marketListings.find(listing => {
-                    if (listing.name === item) {
-                        const quantity = shoppingCart[item];
-                        alert(`You have purchased ${quantity} ${item}(s) for a total of ${quantity * listing.cost} coins.`);
-                        document.getElementById('cart-contents').remove();
-                        mask.remove();
-                    }
-                });
-            });
-
-            shoppingCart = {};
-        });
-
-        cartContents.appendChild(checkoutButton);
-
-        document.body.appendChild(cartContents);
+        renderCart();
     });
 
     function setMartOpen(open) {
         let confirmed = true;
 
-        if (Object.keys(shoppingCart).length > 0 && !open) {
+        let confirmCart = true;
+        try { confirmCart = JSON.parse(localStorage.getItem('pp-settings') || '{}').confirmCart !== false; } catch (e) {}
+
+        if (confirmCart && Object.keys(shoppingCart).length > 0 && !open) {
             confirmed = confirm('Are you sure you want to close the item listing? Your cart will be cleared.');
         };
 
@@ -170,6 +219,10 @@ let shoppingCart = {};
     pokeMartButton.addEventListener('click', function () {
         setMartOpen(true);
     });
+
+    if (location.hash === '#shop') {
+        setMartOpen(true);
+    }
 
     closeButton.addEventListener('click', function () {
         setMartOpen(false);
@@ -204,11 +257,13 @@ class MarketListing {
         nameElement.textContent = this.name;
         itemElement.appendChild(nameElement);
 
-        const spriteElement = document.createElement('img');
-        spriteElement.classList.add('item-listing-preview');
-        spriteElement.src = this.sprite;
-        spriteElement.alt = this.name;
-        itemElement.appendChild(spriteElement);
+        if (this.sprite) {
+            const spriteElement = document.createElement('img');
+            spriteElement.classList.add('item-listing-preview');
+            spriteElement.src = this.sprite;
+            spriteElement.alt = this.name;
+            itemElement.appendChild(spriteElement);
+        }
 
         itemElement.addEventListener('click', () => {
             this.expand(this.expanded);
@@ -295,27 +350,71 @@ class MarketListing {
     }
 }
 
-let marketListings = [
-    new MarketListing('Berry', '/img/item_Berry.png', 'A small, round fruit that can be used to heal Pokémon.', 50, false),
-    new MarketListing('Potion', '/img/item_Potion.png', 'A medicine that restores a Pokémon\'s HP.', 100, false),
-    new MarketListing('Moon Stone', '/img/item_MoonStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Fire Stone', '/img/item_FireStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Water Stone', '/img/item_WaterStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Thunder Stone', '/img/item_ThunderStone.png', 'A stone that can evolve certain Pokémon.', 200, false),
-    new MarketListing('Old Amber', '/img/item_OldAmber.png', 'A rare fossil that can be revived into a Pokémon.', 500, false),
-    new MarketListing('Fishing Rod', '/img/item_FishingRod.png', 'A rod used to catch water-type Pokémon.', 150, false),
-    new MarketListing('Focus Sash', '/img/item_FocusSash.png', 'A sash that allows a Pokémon to survive a hit that would otherwise knock it out.', 300, false),
-    new MarketListing('Poké Flute', '/img/item_PokeFlute.png', 'A flute that can wake up sleeping Pokémon.', 250, false),
-    new MarketListing('Full Heal', '/img/item_FullHeal.png', 'A medicine that cures a Pokémon of all status conditions.', 100, false),
-    new MarketListing('Silph Scope', '/img/item_SilphScope.png', 'A device that allows the player to see and identify ghost-type Pokémon.', 400, false),
-    new MarketListing('Switch', '/img/item_Switch.png', 'A device that allows the player to switch between different Pokémon in their party.', 200, false),
-    new MarketListing('HM01 Cut', '/img/item_HM01Cut.png', 'A HM that allows Pokémon to cut down small trees.', 250, false),
-    new MarketListing('HM02 Fly', '/img/item_HM02Fly.png', 'A HM that allows Pokémon to fly to previously visited locations.', 300, false),
-    new MarketListing('HM03 Surf', '/img/item_HM03Surf.png', 'A HM that allows Pokémon to surf across bodies of water.', 350, false),
-    new MarketListing('HM04 Dig', '/img/item_HM04Dig.png', 'A HM that allows Pokémon to dig through the ground.', 400, false),
-];
-
+const marketItems = JSON.parse(itemListings.dataset.items);
+const marketListings = marketItems.map(item =>
+    new MarketListing(item.name, item.source, item.description, item.price, false)
+);
 
 marketListings.forEach(listing => {
     itemListings.appendChild(listing.render());
 });
+
+/* Town panel modal, opened from the icon on the map. */
+(function () {
+    const toggle = document.getElementById('town-toggle');
+    const panel = document.getElementById('side-panel');
+    if (!toggle || !panel) return;
+
+    const desktop = window.matchMedia('(min-width: 769px)');
+
+    // On desktop, anchor the bubble beside the home button and aim its tail at it.
+    function positionBubble() {
+        if (panel.hidden) return;
+        if (!desktop.matches) {
+            panel.style.removeProperty('--bubble-top');
+            panel.style.removeProperty('--bubble-right');
+            panel.style.removeProperty('--tail-y');
+            return;
+        }
+        const t = toggle.getBoundingClientRect();
+        const h = panel.offsetHeight;
+        const margin = 12;
+        const centerY = t.top + t.height / 2;
+        const top = Math.max(margin, Math.min(centerY - h / 2, window.innerHeight - h - margin));
+        const tail = Math.max(28, Math.min(centerY - top, h - 28));
+        panel.style.setProperty('--bubble-top', top + 'px');
+        panel.style.setProperty('--bubble-right', (window.innerWidth - t.left + 18) + 'px');
+        panel.style.setProperty('--tail-y', tail + 'px');
+    }
+
+    window.addEventListener('resize', positionBubble);
+    new ResizeObserver(positionBubble).observe(panel);
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        document.body.classList.toggle('town-open', open);
+        positionBubble();
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+            const first = panel.querySelector('button:not([hidden])');
+            if (first) first.focus();
+        } else {
+            toggle.focus();
+        }
+    }
+
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+
+    // Clicking the dimmed backdrop (the body's ::before) closes it.
+    document.addEventListener('click', (event) => {
+        if (!panel.hidden && event.target === document.body) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden && !document.getElementById('item-listing-window-mask')) {
+            setOpen(false);
+        }
+    });
+
+    if (location.hash === '#shop') setOpen(true);
+})();

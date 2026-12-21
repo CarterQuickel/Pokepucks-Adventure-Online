@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { ValidationError } from '#errors';
 
 const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
+const itemData = JSON.parse(readFileSync(new URL('../items.json', import.meta.url), 'utf8'));
 
 export function createWebController(container) {
   return {
@@ -21,9 +22,13 @@ export function createWebController(container) {
       res.render('pages/adventure', {
         title: 'Adventure',
         pageStylesheet: '/css/profile.css',
+        items: itemData.items,
         slammers: [...slammerData.slammers].sort((a, b) => Number(b.unlocked) - Number(a.unlocked)),
         features: container.config.features,
       });
+    },
+    settings(req, res) {
+      res.render('pages/settings', { title: 'Settings' });
     },
     example(req, res) {
       res.render('pages/example', {

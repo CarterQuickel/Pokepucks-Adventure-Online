@@ -2,31 +2,34 @@
   <div id="center-box" class="center-box">
     <div class="map-column" role="dialog" aria-modal="false" aria-label="Expanded adventure map">
       <div class="map-toolbar">
-        <button id="map-zoom" class="map-zoom" type="button" aria-pressed="false" aria-controls="map"
-          aria-haspopup="dialog">
-          <span class="map-zoom-icon" aria-hidden="true">+</span>
-          <span class="map-zoom-label">Zoom in</span>
-        </button>
       </div>
+      <button id="town-toggle" class="town-toggle" type="button" aria-controls="side-panel" aria-expanded="false" aria-label="Open town menu" title="Town">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+      </button>
       <div id="map" class="map">
-        <img src="/img/early-map-concept.png" id="map-img" class="map-img" alt="Adventure region map">
-        <img src="/img/map1024_1.png" id="map-overlay" class="map-overlay" alt="">
-        <img src="img/images.jpg" id="map-img" class="map-img">
-        <img src="img/map1024_1.png" id="map-overlay" class="map-overlay">
-        <div id="player" class="player-marker"></div>
+        <div class="map-stage">
+          <img src="/img/early-map-concept.png" id="map-img" class="map-img" alt="Adventure region map">
+          <img src="/img/map1024_1.png" id="map-overlay" class="map-overlay" alt="">
+          <div id="player" class="player-marker"></div>
+        </div>
       </div>
     </div>
-    <div id="side-panel" class="side-panel">
+    <div id="side-panel" class="side-panel" role="dialog" aria-modal="true" aria-label="Town" hidden>
       <div class="side-panel-default">
+        <h2 class="side-panel-title">Town</h2>
+        <p class="side-panel-hint">Visit the shop to stock up before you set out.</p>
         <button id="poke-mart" class="poke-mart-button" type="button" aria-controls="poke-mart-content" aria-expanded="false">
           Open Poké Mart
         </button>
       </div>
       <div id="poke-mart-content" class="poke-mart-content" role="region" aria-label="Poké Mart" hidden>
         <h2>Poké Mart</h2>
-        <p>Welcome to the Poké Mart! Here you can buy items to help you on your adventure.</p>
-        <button id="close-poke-mart" class="poke-mart-button" type="button">Close</button>
-        <button id="view-cart-button" class="poke-mart-button" type="button">View Cart</button>
+        <p>Buy items to help you on your adventure.</p>
+        <div class="poke-mart-actions">
+          <button id="view-cart-button" class="poke-mart-button" type="button">View Cart</button>
+          <button id="close-poke-mart" class="poke-mart-button poke-mart-button--ghost" type="button">Close</button>
+          <div id="item-listings" data-items="<%= JSON.stringify(items) %>"></div>
+        </div>
         <div id="item-listings"></div>
       </div>
     </div>

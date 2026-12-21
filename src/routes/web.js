@@ -10,6 +10,7 @@ export function createWebRouter(container) {
   const controller = createWebController(container);
   router.get('/', controller.home);
   router.get('/adventure', controller.adventure);
+  router.get('/settings', requireAuthentication(), controller.settings);
   router.get('/teacher', requireAuthentication(), controller.teacher);
   router.get('/example', requireAuthentication(), controller.example);
   router.post(
