@@ -1,0 +1,43 @@
+<section class="settings-page" aria-labelledby="settings-title">
+  <div class="settings-card">
+    <p class="settings-kicker">✦ Preferences</p>
+    <h1 id="settings-title">Settings</h1>
+    <p class="settings-lede">These are saved in this browser only.</p>
+
+    <form id="settings-form" class="settings-form">
+      <fieldset>
+        <legend>Display</legend>
+        <label class="setting-row">
+          <span><strong>Text size</strong><small>Make text larger or smaller.</small></span>
+          <select name="textSize">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span><strong>Reduce motion</strong><small>Turn off pulsing and sliding animations.</small></span>
+          <input type="checkbox" name="reduceMotion" />
+        </label>
+        <label class="setting-row">
+          <span><strong>High contrast</strong><small>Stronger borders and darker text.</small></span>
+          <input type="checkbox" name="highContrast" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Adventure</legend>
+        <label class="setting-row">
+          <span><strong>Confirm before clearing cart</strong><small>Ask before closing the shop with items in your cart.</small></span>
+          <input type="checkbox" name="confirmCart" checked />
+        </label>
+      </fieldset>
+
+      <div class="settings-actions">
+        <button type="button" id="settings-reset" class="button button-secondary">Reset to defaults</button>
+        <span id="settings-status" class="settings-status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </div>
+</section>
+<script src="/js/settings.js" defer></script>

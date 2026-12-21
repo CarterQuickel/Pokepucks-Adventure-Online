@@ -41,18 +41,12 @@
         <article class="slammer-card<%= slammer.unlocked ? '' : ' slammer-card--locked' %>">
           <div class="slammer-info">
             <div class="slammer-name"><%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %></div>
-            <% if (slammer.unlocked) { %>
-              <div class="pokemon-types" data-pokemon-name="<%= slammer.name.toLowerCase() %>" aria-label="Pokémon types"></div>
-            <% } %>
           </div>
           <% if (slammer.unlocked) { %>
             <div class="wins-key"><%= slammer.wins %> | <%= slammer.losses %> | <%= slammer.draws %></div>
           <% } %>
           <div class="image-cont">
             <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>" class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>" alt="<%= slammer.name %>" loading="lazy" decoding="async">
-            <% if (slammer.unlocked) { %>
-              <div class="weight" aria-label="Poké Ball strength <%= slammer.strength %>"><%= '•'.repeat(slammer.strength) %></div>
-            <% } %>
           </div>
         </article>
       <% }) %>
@@ -76,13 +70,4 @@
     </div>
   </div>
 </div>
-<% if (features.localAuth) { %>
-  <h2>Change password</h2>
-  <form method="post" action="/account/password">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-    <label>Current password <input name="currentPassword" type="password" required /></label>
-    <label>New password <input name="newPassword" type="password" required minlength="12" /></label>
-    <button type="submit">Update password</button>
-  </form>
-<% } %>
 <script src="/js/profile.js" defer></script>
