@@ -1,0 +1,92 @@
+<div class="name-banner" data-banner="default">
+  <div class="name-cont">
+    <p class="name"><%= currentUser.display_name.toUpperCase() %></p>
+    <div class="dropdowns">
+      <select id="profile-title" name="profileTitle" class="title-select">
+        <% titles.filter((title) => title.unlocked).forEach((title) => { %>
+          <option value="<%= title.name %>"><%= title.name %></option>
+        <% }) %>
+      </select>
+      <span class="banner-select-wrap">
+        <select id="profile-banner" name="profileBanner" class="title-select banner-select" aria-label="Profile banner">
+          <% let firstUnlockedBannerSelected = false; %>
+          <% banners.filter((banner) => banner.unlocked).forEach((banner) => { %>
+            <option value="<%= banner.id %>" title="<%= banner.name %>" data-color-start="<%= banner.colors[0] %>" data-color-end="<%= banner.colors[1] %>" <%= !firstUnlockedBannerSelected ? 'selected' : '' %>><%= banner.name %></option>
+            <% firstUnlockedBannerSelected = true; %>
+          <% }) %>
+        </select>
+      </span>
+    </div>
+  </div>
+</div>
+<div class="profile-content">
+  <div class="slammers" data-sprite-api="<%= features.api ? 'true' : 'false' %>">
+    <div class="head-flex">
+      <div class="hcont">
+        <div class="cont-head">
+          Slammers
+        </div>
+        <select id="slammer-sort" name="slammerSort">
+          <option value="playtime">Play Time</option>
+          <option value="percentage">Win Percentage</option>
+          <option value="name">Name</option>
+          <option value="strength">Poké Ball Strength</option>
+          <option value="type">Type</option>
+        </select>
+      </div>
+      <div class="wins-key">WINS | LOSSES | DRAWS</div>
+    </div>
+    <div class="slammer-vb">
+      <% slammers.forEach((slammer) => { %>
+        <article class="slammer-card<%= slammer.unlocked ? '' : ' slammer-card--locked' %>">
+          <div class="slammer-info">
+            <div class="slammer-name"><%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %></div>
+            <% if (slammer.unlocked) { %>
+              <div class="pokemon-types" data-pokemon-name="<%= slammer.name.toLowerCase() %>" aria-label="Pokémon types"></div>
+            <% } %>
+          </div>
+          <% if (slammer.unlocked) { %>
+            <div class="wins-key"><%= slammer.wins %> | <%= slammer.losses %> | <%= slammer.draws %></div>
+          <% } %>
+          <div class="image-cont">
+            <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>" class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>" alt="<%= slammer.name %>" loading="lazy" decoding="async">
+            <% if (slammer.unlocked) { %>
+              <div class="weight" aria-label="Poké Ball strength <%= slammer.strength %>"><%= '•'.repeat(slammer.strength) %></div>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+  <div class="badges">
+    <div class="cont-head">
+      Items
+    </div>
+    <div class="right-cont">
+      <div class="item-grid"></div>
+      <div class="badge-grid">
+        <% badges.forEach((badge) => { %>
+          <div class="badge-card">
+            <div class="badge-image">
+              <img
+                src="<%= badge.image %>"
+                alt="<%= badge.name %>"
+                class="<%= badge.unlocked ? '' : 'badge-image--locked' %>"
+              />
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<% if (features.localAuth) { %>
+  <h2>Change password</h2>
+  <form method="post" action="/account/password">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <label>Current password <input name="currentPassword" type="password" required /></label>
+    <label>New password <input name="newPassword" type="password" required minlength="12" /></label>
+    <button type="submit">Update password</button>
+  </form>
+<% } %>
+<script src="/js/profile.js" defer></script>

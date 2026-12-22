@@ -71,7 +71,11 @@
         <% badges.forEach((badge) => { %>
           <div class="badge-card">
             <div class="badge-image">
-              <img src="<%= badge.image %>" alt="<%= badge.name %>" />
+              <img
+                src="<%= badge.image %>"
+                alt="<%= badge.name %>"
+                class="<%= badge.unlocked ? '' : 'badge-image--locked' %>"
+              />
             </div>
           </div>
         <% }) %>

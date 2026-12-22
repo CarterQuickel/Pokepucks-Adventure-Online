@@ -3,7 +3,7 @@ import { createWebController } from '#controllers/web-controller.js';
 import { requireAuthentication } from '#middleware/auth.js';
 import { validate } from '#middleware/validate.js';
 import { teacherPlayerParamsSchema } from '#validators/teacher.js';
-import { addSlammerSchema } from '#validators/teacher.js';
+import { addBadgeSchema, addSlammerSchema } from '#validators/teacher.js';
 
 export function createWebRouter(container) {
   const router = Router();
@@ -19,6 +19,13 @@ export function createWebRouter(container) {
     validate(teacherPlayerParamsSchema, 'params'),
     validate(addSlammerSchema),
     controller.addSlammer,
-  )
+  );
+  router.post(
+    '/teacher/:userId/badges',
+    requireAuthentication(),
+    validate(teacherPlayerParamsSchema, 'params'),
+    validate(addBadgeSchema),
+    controller.addBadge,
+  );
   return router;
 }
